@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="pendaftaran.html">Pendaftaran</a>
+        <a href="poli.html">Pemeriksaan Poli</a>
+        <a href="farmasi.html">Farmasi</a>
+        <a href="kasir.html">Kasir</a>
+        <a href="login.html">Logout</a>
+        <a class="active" href="laboratorium.html">Laboratorium</a>
+        <a href="radiologi.html">Radiologi</a>
+    </div>
+    <div class="main">
+
+        <div class="card">
+            <h2>Laboratorium</h2>
+            <input placeholder="Nama Pasien" id="namapasien">
+                <select id="pemeriksaan"> 
+                    <option>Hematologi</option>
+                </select>
+
+            <input placeholder="Hasil Laboratorium" id="hasil">
+            <button onclick="submit()">Simpan Hasil</button>
+        </div>
+
+        <div class="card">
+            <h2>Data Pemeriksaan Lab</h2>
+            <table>
+                <tr>
+                    <th>Pasien</th>
+                    <th>Pemeriksaan</th>
+                    <th>Hasil</th>
+                </tr>
+                
+                <tbody id="tlaboratorium"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let laboratorium = [
+    {
+        Pasien: "Siti",
+        Pemeriksaan: "Hematologi",
+        Hasil: "Normal"
+    }
+]
+        const submit = () => {
+            let Pasien = document.getElementById("namapasien").value 
+            let Pemeriksaan = document.getElementById("pemeriksaan").value 
+            let Hasil = document.getElementById("hasil").value
+            console.log ("Pasien:", Pasien)
+            console.log ("Pemeriksaan:", Pemeriksaan)
+            console.log ("Hasil:", Hasil)
+        if (!Pasien) {
+            alert("Data wajib diisi")
+            return
+        } else if (!Pemeriksaan) {
+            alert("Data wajib diisi")
+            return 
+        } else if(!Hasil) {
+            alert("Data wajib diisi")
+            return
+        } else {
+            alert("Data berhasil disimpan")
+        }
+            laboratorium.push({
+            Pasien: Pasien,
+            Pemeriksaan: Pemeriksaan,
+            Hasil: Hasil
+        })
+            renderTable()
+            document.getElementById("namapasien").value = ""
+           document.getElementById("pemeriksaan").value = ""
+           document.getElementById("hasil").value = ""
+        }
+    const renderTable = () => {
+        let html = ""
+        laboratorium.forEach((item,index) => {
+            html +=`
+            <tr>
+
+                <td>${item.Pasien}</td>
+                <td>${item.Pemeriksaan}</td>
+                <td>${item.Hasil}</td>
+            </tr>
+            `
+        })
+        document.getElementById("tlaboratorium").innerHTML = html
+    }
+    renderTable()
+    </script>
+</body>
+
+</html>

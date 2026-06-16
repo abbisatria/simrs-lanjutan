@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2 id="title">SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a class="active" href="pendaftaran.html">Pendaftaran</a>
+        <a href="poli.html">Pemeriksaan Poli</a>
+        <a href="farmasi.html">Farmasi</a>
+        <a href="kasir.html">Kasir</a>
+        <a href="login.html">Logout</a>
+        <a href="radiologi.html">Radiologi</a>
+        <a href="laboratorium.html">Laboratorium</a>
+    </div>
+    <div class="main">
+
+        <div class="card">
+            <h2>Form Pendaftaran</h2>
+            <input type="text" placeholder="Nama Pasien" id="NamaPasien">
+            <select id="Poli">
+                <option>Poli Umum</option>
+                <option>Poli Gigi</option>
+            </select>
+            <br />
+            <button onclick="submit()">Simpan</button>
+        </div>
+
+        <div class="card">
+            <h2>List Pendaftaran</h2>
+            <table>
+                <tr>
+                    <th>No</th>
+                    <th>Nama</th>
+                    <th>Poli</th>
+                    <th>Status</th>
+                </tr>
+               
+                <tbody id="tpasien"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let pasien = [
+            {
+                Nama: "Budi",
+                Poli: "Poli Umum",
+                Status: "Menunggu"
+            },
+            {
+                Nama: "Siti",
+                Poli: "Poli Gigi",
+                Status: "Selesai"
+            }
+        ]
+        const submit = () => {
+            let Nama = document.getElementById("NamaPasien").value
+            let Poli = document.getElementById("Poli").value
+            console.log("Nama:", Nama)
+            console.log("Poli:", Poli)
+            if (Nama) {
+                let Status = Poli === "Poli Umum"
+                    ? "Menunggu"
+                    : "Selesai"
+
+                pasien.push({
+                    Nama: Nama,
+                    Poli: Poli,
+                    Status: Status
+                })
+                renderTable()
+                document.getElementById("NamaPasien").value = ""
+                alert("Data Berhasil di Simpan")
+            } else {
+                alert("Nama Pasien Wajib Diisi")
+            }
+            }
+            
+        const renderTable = () => {
+            let html = ""
+            pasien.forEach((item,index) => {
+                let badgeClass = item.Status === "Selesai"
+                    ? "badge done"
+                    : "badge wait"
+                html +=`
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.Nama}</td>
+                        <td>${item.Poli}</td>
+                        <td>
+                            <span class="${badgeClass}">
+                                ${item.Status}
+                                </span>
+                        </td>
+                    </tr>
+                `
+            })
+            document.getElementById("tpasien").innerHTML = html
+        }
+
+        renderTable()
+    </script>
+</body>
+
+</html>

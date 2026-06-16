@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="pendaftaran.html">Pendaftaran</a>
+        <a href="poli.html">Pemeriksaan Poli</a>
+        <a href="farmasi.html">Farmasi</a>
+        <a class="active" href="kasir.html">Kasir</a>
+        <a href="login.html">Logout</a>
+        <a href="radiologi.html">Radiologi</a>
+        <a href="laboratorium.html">Laboratorium</a>
+    </div>
+    <div class="main">
+
+        <div class="card">
+            <h2>Pembayaran</h2>
+            <input placeholder="Nama Pasien" id="namapasien">
+            <input placeholder="Total" id="total">
+            <button onclick="submit()">Bayar</button>
+        </div>
+
+        <div class="card">
+            <h2>Riwayat Transaksi</h2>
+            <table>
+                <tr>
+                    <th>Pasien</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                </tr>
+                
+                <tbody id="tkasir"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let kasir = [
+            {
+                Pasien: "Budi",
+                Total: "100000",
+                Status: "Lunas"
+            }
+        ]
+        const submit = () => {
+            let Pasien = document.getElementById("namapasien").value
+            let Total = document.getElementById("total").value
+            console.log("Pasien:", Pasien)
+            console.log("Total:", Total)
+            if (!Pasien) {
+                alert("Nama pasien wajib diisi")
+                return
+            } else if (!Total) {
+                alert("Data wajib diisi")
+                return
+            } else {
+                alert("Data berhasil disimpan")
+            }
+                
+                kasir.push({
+                    Pasien: Pasien,
+                    Total: Total,
+                    Status: "Lunas"
+                })
+                renderTable()
+                document.getElementById("namapasien").value = ""
+                document.getElementById("total").value = ""
+            }   
+            
+            
+        const renderTable = () => {
+            let html = ""
+            kasir.forEach((item,index) => {
+                
+                html +=`
+                    <tr>
+                        <td>${item.Pasien}</td>
+                        <td>${item.Total}</td>
+                        <td>${item.Status}</td>
+                    </tr>
+                `
+            })
+            document.getElementById("tkasir").innerHTML = html
+        }
+
+        renderTable()
+    </script>
+</body>
+
+</html>
