@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="pendaftaran.html">Pendaftaran</a>
+        <a href="poli.html">Pemeriksaan Poli</a>
+        <a href="farmasi.html">Farmasi</a>
+        <a href="kasir.html">Kasir</a>
+        <a href="login.html">Logout</a>
+        <a class="active" href="laboratorium.html">Laboratorium</a>
+        <a href="radiologi.html">Radiologi</a>
+    </div>
+    <div class="main">
+
+        <div class="card">
+            <h2>Laboratorium</h2>
+            <input placeholder="Nama Pasien" id="namapasien">
+                <select id="pemeriksaan"> 
+                    <option>Hematologi</option>
+                </select>
+
+            <input placeholder="Hasil Laboratorium" id="hasil">
+            <button id="submit" onclick="submit()">Simpan Hasil</button>
+        </div>
+
+        <div class="card">
+            <h2>Data Pemeriksaan Lab</h2>
+            <table>
+                <tr>
+                    <th>Pasien</th>
+                    <th>Pemeriksaan</th>
+                    <th>Hasil</th>
+                </tr>
+                
+                <tbody id="tlaboratorium"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        let laboratorium = [
+    {
+        Pasien: "Siti",
+        Pemeriksaan: "Hematologi",
+        Hasil: "Normal"
+    }
+]
+
+        let indexUpdate = -1
+
+        function submit(){
+            let Pasien = document.getElementById("namapasien").value 
+            let Pemeriksaan = document.getElementById("pemeriksaan").value 
+            let Hasil = document.getElementById("hasil").value
+            
+        if (!Pasien || !Pemeriksaan || !Hasil) {
+            alert("Data wajib diisi")
+            return
+        } 
+
+        if(indexUpdate == -1){
+
+            laboratorium.push({
+
+            Pasien: Pasien,
+            Pemeriksaan: Pemeriksaan,
+            Hasil: Hasil
+
+            })
+            alert("Data berhasil disimpan")
+        } else{
+            laboratorium[indexUpdate] = {
+            Pasien: Pasien,
+            Pemeriksaan: Pemeriksaan,
+            Hasil: Hasil
+            }
+            alert("Data berhasil di update")
+            indexUpdate = -1
+            document.getElementById("submit").innerText="Simpan Hasil"
+        }
+            
+            renderTable()
+            document.getElementById("namapasien").value = ""
+            document.getElementById("pemeriksaan").value = ""
+            document.getElementById("hasil").value = ""
+        }
+
+    function renderTable(){
+        let html = ""
+        laboratorium.forEach((item,index) => {
+            html +=`
+            <tr>
+
+                <td>${item.Pasien}</td>
+                <td>${item.Pemeriksaan}</td>
+                <td>${item.Hasil}</td>
+                <td>
+                    <button onclick="updateLaboratorium(${index})">Update</button>
+                    <button onclick="deleteLaboratorium(${index})">Delete</button>
+                </td>
+            </tr>
+            `
+        })
+        document.getElementById("tlaboratorium").innerHTML = html
+    }
+
+    function deleteLaboratorium(index){
+        let konfirmasi = confirm(
+                `Yakin ingin menghapus data ${laboratorium[index].Pasien}?`
+            )
+
+            if(konfirmasi){
+                laboratorium.splice(index,1)
+                renderTable()
+                alert("Data berhasil dihapus")
+            }
+        }
+
+    function updateLaboratorium(index){
+
+    document.getElementById("namapasien").value = laboratorium[index].Pasien
+    document.getElementById("pemeriksaan").value = laboratorium[index].Pemeriksaan
+    document.getElementById("hasil").value = laboratorium[index].Hasil
+    document.getElementById("submit").innerText="Update"
+
+    indexUpdate=index
+
+}
+    renderTable()
+    </script>
+</body>
+
+</html>
