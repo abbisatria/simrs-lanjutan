@@ -49,13 +49,7 @@
     </div>
 
     <script> 
-        let radiologi = [
-            {
-                Pasien: "Andi",
-                Pemeriksaan: "X-Ray",
-                Hasil: "Tidak Ditemukan Kelainan"
-            }
-        ]
+        let radiologi = localStorage.getItem('radiologi') ? JSON.parse(localStorage.getItem('radiologi')) :[]
 
         let indexUpdate = -1
         function submit(){
@@ -74,6 +68,7 @@
             Pemeriksaan: Pemeriksaan,
             Hasil: Hasil
            })
+           localStorage.setItem('radiologi', JSON.stringify(radiologi))
            alert("Data berhasil disimpan")
         } else{
             radiologi[indexUpdate] = {
@@ -83,6 +78,7 @@
             }
             alert("Data berhasil diupdate")
             indexUpdate = -1
+            localStorage.setItem('radiologi', JSON.stringify(radiologi))
             document.getElementById("submit").innerText="Simpan Hasil"
         }
             
@@ -117,6 +113,7 @@
 
             if(konfirmasi){
                 radiologi.splice(index,1)
+                localStorage.setItem('radiologi', JSON.stringify(radiologi))
                 renderTable()
                 alert("Data berhasil dihapus")
             }

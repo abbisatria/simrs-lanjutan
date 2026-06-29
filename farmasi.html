@@ -47,18 +47,8 @@
 
     <script>
 
-let farmasi = [
-    {
-        Pasien: "Budi",
-        Obat: "Paracetamol",
-        Qty: "10"
-    }
-]
-
-
+let farmasi = localStorage.getItem('farmasi') ? JSON.parse(localStorage.getItem('farmasi')) :[]
 let indexUpdate = -1
-
-
 
 function tambahObat(){
 
@@ -84,7 +74,7 @@ function tambahObat(){
             Qty: Qty
 
         })
-
+        localStorage.setItem('farmasi', JSON.stringify(farmasi))
         alert("Data berhasil disimpan")
 
 
@@ -103,7 +93,7 @@ function tambahObat(){
         alert("Data berhasil diupdate")
 
         indexUpdate = -1
-
+        localStorage.setItem('farmasi', JSON.stringify(farmasi))
         document.getElementById("submit").innerText="Tambah Obat"
 
     }
@@ -160,6 +150,7 @@ function deleteObat(index){
     if(konfirmasi){
 
         farmasi.splice(index,1)
+        localStorage.setItem('farmasi', JSON.stringify(farmasi))
         renderTable()
         alert("Data berhasil dihapus")
     }

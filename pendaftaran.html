@@ -43,7 +43,7 @@
                     <th>Status</th>
                     <th>Aksi</th>
                 </tr>
-               
+
                 <tbody id="tpasien"></tbody>
             </table>
         </div>
@@ -51,73 +51,62 @@
     </div>
 
     <script>
-        let pasien = [
-            {
-                Nama: "Budi",
-                Poli: "Poli Umum",
-                Status: "Menunggu"
-            },
-            {
-                Nama: "Siti",
-                Poli: "Poli Gigi",
-                Status: "Selesai"
-            }
-        ]
+        let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
 
         let indexUpdate = -1
 
-        function submit(){
+        function submit() {
             let Nama = document.getElementById("NamaPasien").value
             let Poli = document.getElementById("Poli").value
-            
-           if(Nama==""){
+
+            if (Nama == "") {
                 alert("Nama Pasien Wajib Diisi")
                 return;
-                }
-                let Status = Poli=="Poli Umum"
+            }
+            let Status = Poli == "Poli Umum"
                 ? "Menunggu"
                 : "Selesai"
-                
-                if(indexUpdate == -1){
+            
+            if (indexUpdate == -1) {
 
                 pasien.push({
 
-                Nama:Nama,
-                Poli:Poli,
-                Status:Status
+                    Nama: Nama,
+                    Poli: Poli,
+                    Status: Status
 
                 })
+                localStorage.setItem('pasien', JSON.stringify(pasien))
                 alert("Data berhasil disimpan")
 
-                }else{
-                pasien[indexUpdate]={
-                Nama:Nama,
-                Poli:Poli,
-                Status:Status
+            } else {
+                pasien[indexUpdate] = {
+                    Nama: Nama,
+                    Poli: Poli,
+                    Status: Status
 
                 }
                 alert("Data berhasil di update")
+                indexUpdate = -1
+                localStorage.setItem('pasien', JSON.stringify(pasien))
+                document.getElementById("submit").innerText = "Simpan"
 
-                indexUpdate=-1
-
-                document.getElementById("submit").innerText="Simpan"
-
-                }   
-
-                renderTable()
-
-                document.getElementById("NamaPasien").value=""
-                document.getElementById("Poli").value="Poli Umum"
-            
             }
-            
+
+            renderTable()
+
+            document.getElementById("NamaPasien").value = ""
+            document.getElementById("Poli").value = "Poli Umum"
+
+        }
+
         function renderTable() {
             let html = ""
-            pasien.forEach((item,index) => {
+            pasien.forEach((item, index) => {
                 let badgeClass = item.Status === "Selesai"
                     ? "badge done"
                     : "badge wait"
-                html +=`
+                html += `
                     <tr>
                         <td>${index + 1}</td>
                         <td>${item.Nama}</td>
@@ -137,24 +126,25 @@
             document.getElementById("tpasien").innerHTML = html
         }
 
-        function deletePasien(index){
+        function deletePasien(index) {
             let konfirmasi = confirm(
                 `Yakin ingin menghapus data pasien ${pasien[index].Nama}?`
             )
-            if(konfirmasi){
-                pasien.splice(index,1)
+            if (konfirmasi) {
+                pasien.splice(index, 1)
+                localStorage.setItem('pasien', JSON.stringify(pasien))
                 renderTable()
                 alert("Data berhasil dihapus")
             }
-    }
-
-        function updatePasien(index){
-            document.getElementById("NamaPasien").value= pasien[index].Nama
-            document.getElementById("Poli").value= pasien[index].Poli
-            document.getElementById("submit").innerText="update"
-            indexUpdate=index
         }
-        
+
+        function updatePasien(index) {
+            document.getElementById("NamaPasien").value = pasien[index].Nama
+            document.getElementById("Poli").value = pasien[index].Poli
+            document.getElementById("submit").innerText = "update"
+            indexUpdate = index
+        }
+
         renderTable()
     </script>
 </body>

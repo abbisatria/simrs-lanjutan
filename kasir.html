@@ -45,13 +45,7 @@
     </div>
 
     <script>
-        let kasir = [
-            {
-                Pasien: "Budi",
-                Total: "100000",
-                Status: "Lunas"
-            }
-        ]
+        let kasir = localStorage.getItem('kasir') ? JSON.parse(localStorage.getItem('kasir')) :[]
 
         let indexUpdate = -1
 
@@ -72,6 +66,7 @@
                     Total: Total,
                     Status: "Lunas"
                 })
+                localStorage.setItem('kasir', JSON.stringify(kasir))
                 alert("Data berhasil disimpan")
             }else{
                 kasir[indexUpdate]={
@@ -81,6 +76,7 @@
                 }
                 alert("Data berhasil di update")
                 indexUpdate=-1
+                localStorage.setItem('kasir', JSON.stringify(kasir))
             }
                 renderTable()
                 document.getElementById("namapasien").value = ""
@@ -113,6 +109,7 @@
             )
             if(konfirmasi){
                 kasir.splice(index,1)
+                localStorage.setItem('kasir', JSON.stringify(kasir))
                 renderTable()
                 alert("Data berhasil dihapus")
             }
