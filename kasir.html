@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="pendaftaran.html">Pendaftaran</a>
+        <a href="poli.html">Pemeriksaan Poli</a>
+        <a href="farmasi.html">Farmasi</a>
+        <a class="active" href="kasir.html">Kasir</a>
+        <a href="radiologi.html">Radiologi</a>
+        <a href="laboratorium.html">Laboratorium</a>
+        <a href="login.html">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <div class="card">
+            <h2>Pembayaran</h2>
+
+            <select id="namaPasien"></select>
+
+            <input type="number" id="totalPayment" placeholder="Total">
+
+            <button id="submit" onclick="submitPayment()">Bayar</button>
+        </div>
+
+        <div class="card">
+            <h2>Riwayat Transaksi</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pasien</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tableCashier"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+
+        let cashiers = localStorage.getItem('cashiers') ? JSON.parse(localStorage.getItem('cashiers')) : []
+        let indexUpdate = -1
+        function submitPayment() {
+            let namaPasien = document.getElementById('namaPasien').value.trim()
+            let totalPayment = document.getElementById('totalPayment').value.trim()
+            if (namaPasien && totalPayment) {
+                if (indexUpdate !== -1) {
+                    cashiers[indexUpdate] = {
+                        namaPasien,
+                        totalPayment,
+                    }
+                    localStorage.setItem('cashiers', JSON.stringify(cashiers))
+                    document.getElementById('submit').innerText = 'Bayar'
+                    indexUpdate = -1
+                    alert('Pembayaran Berhasil diupdate')
+                } else {
+                    cashiers.push({
+                        namaPasien,
+                        totalPayment,
+                    })
+                    localStorage.setItem('cashiers', JSON.stringify(cashiers))
+                    alert('Pembayaran Berhasil disimpan')
+                }
+                renderTable()
+                document.getElementById('namaPasien').selectedIndex = 0
+                document.getElementById('totalPayment').value = ''
+            } else {
+                alert('Semua field wajib diisi')
+            }
+        }
+
+        function renderTable() {
+            let html = ''
+            cashiers.forEach((item, index) => {
+                html += `
+                <tr>
+                    <td>${item.namaPasien}</td>
+                    <td>${item.totalPayment}</td>
+                    <td>Lunas</td>
+                    <td>
+                        <button onclick="updateCashier(${index})">Update</button>
+                        <button onclick="deleteCashier(${index})">Delete</button>
+                    </td>
+                </tr>
+                `
+            })
+            document.getElementById('tableCashier').innerHTML = html
+        }
+
+        function deleteCashier(index) {
+            let konfirmasi =
+                confirm(`Yakin ingin hapus pembayaran pasien ${cashiers[index].namaPasien}`)
+
+            if (konfirmasi) {
+                cashiers.splice(index, 1)
+                localStorage.setItem('cashiers', JSON.stringify(cashiers))
+                renderTable()
+                document.getElementById('submit').innerText = 'Bayar'
+                document.getElementById('namaPasien').selectedIndex = 0
+                document.getElementById('totalPayment').value = ''
+                alert('Pembayaran berhasil dihapus')
+            }
+        }
+
+        function updateCashier(index) {
+            document.getElementById('submit').innerText = 'Update'
+            document.getElementById('namaPasien').value = cashiers[index].namaPasien
+            document.getElementById('totalPayment').value = cashiers[index].totalPayment
+            indexUpdate = index
+        }
+
+        function renderDropdownPasien() {
+            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
+            let html = ''
+            pasien.forEach((item) => {
+                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
+            })
+            document.getElementById('namaPasien').innerHTML = html
+        }
+
+        renderDropdownPasien()
+
+        renderTable()
+    </script>
+
+</body>
+
+</html>

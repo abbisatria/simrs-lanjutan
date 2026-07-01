@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMKES</title>
+    <link rel="stylesheet" href="index.css" />
+</head>
+
+<body>
+    <div class="sidebar">
+        <h2>SIMKES</h2>
+        <a href="index.html">Dashboard</a>
+        <a href="pendaftaran.html">Pendaftaran</a>
+        <a href="poli.html">Pemeriksaan Poli</a>
+        <a class="active" href="farmasi.html">Farmasi</a>
+        <a href="kasir.html">Kasir</a>
+        <a href="radiologi.html">Radiologi</a>
+        <a href="laboratorium.html">Laboratorium</a>
+        <a href="login.html">Logout</a>
+    </div>
+
+    <div class="main">
+
+        <div class="card">
+            <h2>Resep & Farmasi</h2>
+
+            <select id="namaPasien"></select>
+            <input type="text" id="namaObat" placeholder="Obat">
+            <input type="number" id="jumlahObat" placeholder="Jumlah">
+
+            <button id="submit" onclick="submitObat()">Tambah Obat</button>
+        </div>
+
+        <div class="card">
+            <h2>Daftar Resep</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pasien</th>
+                        <th>Obat</th>
+                        <th>Qty</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="tabelResep"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        let farmasi = localStorage.getItem('farmasi') ? JSON.parse(localStorage.getItem('farmasi')) : []
+        let indexUpdate = -1
+        function submitObat() {
+            let namaPasien = document.getElementById('namaPasien').value.trim()
+            let namaObat = document.getElementById('namaObat').value.trim()
+            let jumlahObat = document.getElementById('jumlahObat').value.trim()
+            if (namaPasien && namaObat && jumlahObat) {
+                if (indexUpdate !== -1) {
+                    farmasi[indexUpdate] = {
+                        namaPasien,
+                        namaObat,
+                        jumlahObat,
+                    }
+                    localStorage.setItem('farmasi', JSON.stringify(farmasi))
+                    document.getElementById('submit').innerText = 'Tambah Obat'
+                    indexUpdate = -1
+                    alert('Resep Berhasil diupdate')
+                } else {
+                    farmasi.push({
+                        namaPasien,
+                        namaObat,
+                        jumlahObat,
+                    })
+                    localStorage.setItem('farmasi', JSON.stringify(farmasi))
+                    alert('Resep Berhasil disimpan')
+                }
+                renderTable()
+                document.getElementById('namaPasien').selectedIndex = 0
+                document.getElementById('namaObat').value = ''
+                document.getElementById('jumlahObat').value = ''
+            } else {
+                alert('Semua field wajib diisi')
+            }
+        }
+
+        function renderTable() {
+            let html = ''
+            farmasi.forEach((item, index) => {
+                html += `
+                <tr>
+                    <td>${item.namaPasien}</td>
+                    <td>${item.namaObat}</td>
+                    <td>${item.jumlahObat}</td>
+                    <td>
+                        <button onclick="updateObat(${index})">Update</button>
+                        <button onclick="deleteObat(${index})">Delete</button>
+                    </td>
+                </tr>
+                `
+            })
+            document.getElementById('tabelResep').innerHTML = html
+        }
+
+        function deleteObat(index) {
+            let konfirmasi =
+                confirm(`Yakin ingin hapus resep pasien ${farmasi[index].namaPasien}`)
+
+            if (konfirmasi) {
+                farmasi.splice(index, 1)
+                localStorage.setItem('farmasi', JSON.stringify(farmasi))
+                renderTable()
+                document.getElementById('submit').innerText = 'Tambah Obat'
+                document.getElementById('namaPasien').selectedIndex = 0
+                document.getElementById('namaObat').value = ''
+                document.getElementById('jumlahObat').value = ''
+                alert('Resep berhasil dihapus')
+            }
+        }
+
+        function updateObat(index) {
+            document.getElementById('submit').innerText = 'Update'
+            document.getElementById('namaPasien').value = farmasi[index].namaPasien
+            document.getElementById('namaObat').value = farmasi[index].namaObat
+            document.getElementById('jumlahObat').value = farmasi[index].jumlahObat
+            indexUpdate = index
+        }
+
+        function renderDropdownPasien() {
+            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
+            let html = ''
+            pasien.forEach((item) => {
+                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
+            })
+            document.getElementById('namaPasien').innerHTML = html
+        }
+
+        renderDropdownPasien()
+
+        renderTable()
+    </script>
+
+</body>
+
+</html>
