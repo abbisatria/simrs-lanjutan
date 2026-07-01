@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="isLogin.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -113,20 +114,85 @@
             document.getElementById('tablePendaftaran').innerHTML = html
         }
 
-        function deleteRegister(index) {
-            let konfirmasi =
-                confirm(`Yakin ingin hapus pasien ${pasien[index].namaPasien}`)
+       function deleteRegister(index) {
+    let konfirmasi =
+        confirm(`Yakin ingin hapus pasien ${pasien[index].namaPasien}`)
 
-            if (konfirmasi) {
-                pasien.splice(index, 1)
-                localStorage.setItem('pasien', JSON.stringify(pasien))
-                renderTable()
-                document.getElementById('submit').innerText = 'Simpan'
-                document.getElementById('namaPasien').value = ''
-                document.getElementById('poli').selectedIndex = 0
-                alert('Pasien berhasil dihapus')
-            }
-        }
+    if (konfirmasi) {
+
+        let namaPasien = pasien[index].namaPasien
+
+        // Hapus dari pendaftaran
+        pasien.splice(index, 1)
+        localStorage.setItem('pasien', JSON.stringify(pasien))
+
+        // Hapus dari Poli
+        let poli = localStorage.getItem('poli')
+            ? JSON.parse(localStorage.getItem('poli'))
+            : []
+
+        poli = poli.filter(
+            item => item.namaPasien !== namaPasien
+        )
+
+        localStorage.setItem('poli', JSON.stringify(poli))
+
+        // Hapus dari Farmasi
+        let farmasi = localStorage.getItem('farmasi')
+            ? JSON.parse(localStorage.getItem('farmasi'))
+            : []
+
+        farmasi = farmasi.filter(
+            item => item.namaPasien !== namaPasien
+        )
+
+        localStorage.setItem('farmasi', JSON.stringify(farmasi))
+
+        // Hapus dari Kasir
+        let cashiers = localStorage.getItem('cashiers')
+            ? JSON.parse(localStorage.getItem('cashiers'))
+            : []
+
+        cashiers = cashiers.filter(
+            item => item.namaPasien !== namaPasien
+        )
+
+        localStorage.setItem('cashiers', JSON.stringify(cashiers))
+
+        // Hapus dari Radiologi
+        let radiologi = localStorage.getItem('radiologi')
+            ? JSON.parse(localStorage.getItem('radiologi'))
+            : []
+
+        radiologi = radiologi.filter(
+            item => item.namaPasien !== namaPasien
+        )
+
+        localStorage.setItem('radiologi', JSON.stringify(radiologi))
+
+        // Hapus dari Laboratorium
+        let laboratorium = localStorage.getItem('laboratorium')
+            ? JSON.parse(localStorage.getItem('laboratorium'))
+            : []
+
+        laboratorium = laboratorium.filter(
+            item => item.namaPasien !== namaPasien
+        )
+
+        localStorage.setItem(
+            'laboratorium',
+            JSON.stringify(laboratorium)
+        )
+
+        renderTable()
+
+        document.getElementById('submit').innerText = 'Simpan'
+        document.getElementById('namaPasien').value = ''
+        document.getElementById('poli').selectedIndex = 0
+
+        alert('Pasien berhasil dihapus')
+    }
+}
 
         function updateRegister(index) {
             document.getElementById('submit').innerText = 'Update'
