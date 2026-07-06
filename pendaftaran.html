@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="is_login.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -118,9 +119,26 @@
                 confirm(`Yakin ingin hapus pasien ${pasien[index].namaPasien}`)
 
             if (konfirmasi) {
+                let namaPasien = pasien[index].namaPasien
                 pasien.splice(index, 1)
                 localStorage.setItem('pasien', JSON.stringify(pasien))
+
+                const daftarStrorage = [
+                    "poli",
+                    "radiologi",
+                    "laboratorium",
+                    "farmasi",
+                    "cashiers"
+                ]
+
+                daftarStrorage.forEach(storage => {
+                    let data = JSON.parse(localStorage.getItem(storage)) || []
+                    data = data.filter(item => item.namaPasien !== namaPasien)
+                    localStorage.setItem(storage, JSON.stringify(data))
+                })
+
                 renderTable()
+
                 document.getElementById('submit').innerText = 'Simpan'
                 document.getElementById('namaPasien').value = ''
                 document.getElementById('poli').selectedIndex = 0
