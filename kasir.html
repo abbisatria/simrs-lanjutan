@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="isLogin.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a class="active" href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -126,12 +127,17 @@
         }
 
         function renderDropdownPasien() {
-            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
-            let html = ''
+            let pasien = JSON.parse(localStorage.getItem('pasien')) || [];
+
+            let html = '<option value="">Pilih Pasien</option>';
+
             pasien.forEach((item) => {
-                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
-            })
-            document.getElementById('namaPasien').innerHTML = html
+                if (item.status === "Selesai") {
+                    html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`;
+                }
+            });
+
+            document.getElementById('namaPasien').innerHTML = html;
         }
 
         renderDropdownPasien()
