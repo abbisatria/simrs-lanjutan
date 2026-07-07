@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="js.login.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -114,17 +115,42 @@
         }
 
         function deleteRegister(index) {
-            let konfirmasi =
-                confirm(`Yakin ingin hapus pasien ${pasien[index].namaPasien}`)
+    let konfirmasi = confirm(`Yakin ingin hapus pasien ${pasien[index].namaPasien}`)
 
-            if (konfirmasi) {
-                pasien.splice(index, 1)
-                localStorage.setItem('pasien', JSON.stringify(pasien))
-                renderTable()
-                document.getElementById('submit').innerText = 'Simpan'
-                document.getElementById('namaPasien').value = ''
-                document.getElementById('poli').selectedIndex = 0
-                alert('Pasien berhasil dihapus')
+    if (konfirmasi) {
+
+        let nama = pasien[index].namaPasien
+
+        pasien.splice(index, 1)
+        localStorage.setItem('pasien', JSON.stringify(pasien))
+
+        let poli = JSON.parse(localStorage.getItem('poli')) || []
+        poli = poli.filter(item => item.namaPasien !== nama)
+        localStorage.setItem('poli', JSON.stringify(poli))
+
+        let farmasi = JSON.parse(localStorage.getItem('farmasi')) || []
+        farmasi = farmasi.filter(item => item.namaPasien !== nama)
+        localStorage.setItem('farmasi', JSON.stringify(farmasi))
+
+        let cashiers = JSON.parse(localStorage.getItem('cashiers')) || []
+        cashiers = cashiers.filter(item => item.namaPasien !== nama)
+        localStorage.setItem('cashiers', JSON.stringify(cashiers))
+
+        let radiologi = JSON.parse(localStorage.getItem('radiologi')) || []
+        radiologi = radiologi.filter(item => item.namaPasien !== nama)
+        localStorage.setItem('radiologi', JSON.stringify(radiologi))
+
+        let laboratorium = JSON.parse(localStorage.getItem('laboratorium')) || []
+        laboratorium = laboratorium.filter(item => item.namaPasien !== nama)
+        localStorage.setItem('laboratorium', JSON.stringify(laboratorium))
+
+        renderTable()
+
+        document.getElementById('submit').innerText = 'Simpan'
+        document.getElementById('namaPasien').value = ''
+        document.getElementById('poli').selectedIndex = 0
+
+        alert('Pasien berhasil dihapus')
             }
         }
 

@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="js.login.js"></script>
 </head>
 
 <body>
@@ -18,21 +19,31 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
     <div class="main">
 
         <div class="card">
             <h2>Dashboard</h2>
             <p>Ringkasan hari ini</p>
-            <ul>
-                <li>Total Pasien: 25</li>
-                <li>Menunggu Poli: 10</li>
-                <li>Selesai: 15</li>
-            </ul>
+            <ul id="summary"></ul>
         </div>
 
     </div>
+
+<script>
+    let pasien = localStorage.getItem ("pasien") ? JSON.parse(localStorage.getItem("pasien")) : [];
+    const summary = {
+        total: pasien.length,
+        menunggu: pasien.filter(p=> p.status === "Menunggu").length,
+        selesai: pasien.filter(p=> p.status === "Selesai").length,
+    }
+    document.getElementById('summary').innerHTML = `
+        <li>Total Pasien: ${summary.total}</li>
+        <li>Menunggu: ${summary.menunggu}</li>
+        <li>Selesai: ${summary.selesai}</li>
+    `;
+</script>
 </body>
 
 </html>

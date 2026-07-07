@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="js.login.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a class="active" href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -61,6 +62,8 @@
 
         let laboratorium = localStorage.getItem('laboratorium') ? JSON.parse(localStorage.getItem('laboratorium')) : []
         let indexUpdate = -1
+
+
         function submitLaboratorium() {
             let namaPasien = document.getElementById('namaPasien').value.trim()
             let jenisPemeriksaan = document.getElementById('jenisPemeriksaan').value.trim()
@@ -140,7 +143,9 @@
             let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
             let html = ''
             pasien.forEach((item) => {
-                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
+                if (item.status === "Selesai Pemeriksaan") {
+                    html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
+                }
             })
             document.getElementById('namaPasien').innerHTML = html
         }
