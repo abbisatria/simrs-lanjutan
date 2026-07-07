@@ -6,9 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="isLogin.js"></script>
 </head>
 
 <body>
+
     <div class="sidebar">
         <h2>SIMKES</h2>
         <a href="index.html">Dashboard</a>
@@ -18,7 +20,7 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -61,81 +63,149 @@
 
     <script>
 
-        let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
-        let indexUpdate = -1
+        let pasien = JSON.parse(localStorage.getItem("pasien")) || [];
+        let indexUpdate = -1;
+
         function submitRegister() {
-            let namaPasien = document.getElementById('namaPasien').value.trim()
-            let poli = document.getElementById('poli').value
-            if (namaPasien) {
-                if (indexUpdate !== -1) {
-                    pasien[indexUpdate] = {
-                        namaPasien,
-                        poli,
-                        status: 'Menunggu'
-                    }
-                    localStorage.setItem('pasien', JSON.stringify(pasien))
-                    document.getElementById('submit').innerText = 'Simpan'
-                    indexUpdate = -1
-                    alert('Pasien Berhasil diupdate')
-                } else {
-                    pasien.push({
-                        namaPasien,
-                        poli,
-                        status: 'Menunggu'
-                    })
-                    localStorage.setItem('pasien', JSON.stringify(pasien))
-                    alert('Pasien Berhasil disimpan')
-                }
-                renderTable()
-                document.getElementById('namaPasien').value = ''
-                document.getElementById('poli').selectedIndex = 0
-            } else {
-                alert('Nama Pasien wajib diisi')
+
+            let namaPasien = document.getElementById("namaPasien").value.trim();
+            let poli = document.getElementById("poli").value;
+
+            if (!namaPasien) {
+                alert("Nama Pasien wajib diisi");
+                return;
             }
+
+            if (indexUpdate !== -1) {
+
+                pasien[indexUpdate] = {
+                    namaPasien,
+                    poli,
+                    status: "Menunggu"
+                };
+
+                document.getElementById("submit").innerText = "Simpan";
+                indexUpdate = -1;
+
+                alert("Pasien berhasil diupdate");
+
+            } else {
+
+                pasien.push({
+                    namaPasien,
+                    poli,
+                    status: "Menunggu"
+                });
+
+                alert("Pasien berhasil disimpan");
+            }
+
+            localStorage.setItem("pasien", JSON.stringify(pasien));
+
+            renderTable();
+
+            document.getElementById("namaPasien").value = "";
+            document.getElementById("poli").selectedIndex = 0;
+
         }
 
         function renderTable() {
-            let html = ''
+
+            let html = "";
+
             pasien.forEach((item, index) => {
+
                 html += `
                 <tr>
                     <td>${index + 1}</td>
                     <td>${item.namaPasien}</td>
                     <td>${item.poli}</td>
-                    ${item.status === 'Menunggu' ? '<td><span class="badge wait">Menunggu</span></td>' : '<td><span class="badge done">Selesai</span></td>'}
+                    <td>
+                        ${
+                            item.status === "Menunggu"
+                            ? '<span class="badge wait">Menunggu</span>'
+                            : '<span class="badge done">Selesai</span>'
+                        }
+                    </td>
                     <td>
                         <button onclick="updateRegister(${index})">Update</button>
                         <button onclick="deleteRegister(${index})">Delete</button>
                     </td>
                 </tr>
-                `
-            })
-            document.getElementById('tablePendaftaran').innerHTML = html
+                `;
+            });
+
+            document.getElementById("tablePendaftaran").innerHTML = html;
+
         }
 
         function deleteRegister(index) {
-            let konfirmasi =
-                confirm(`Yakin ingin hapus pasien ${pasien[index].namaPasien}`)
 
-            if (konfirmasi) {
-                pasien.splice(index, 1)
-                localStorage.setItem('pasien', JSON.stringify(pasien))
-                renderTable()
-                document.getElementById('submit').innerText = 'Simpan'
-                document.getElementById('namaPasien').value = ''
-                document.getElementById('poli').selectedIndex = 0
-                alert('Pasien berhasil dihapus')
-            }
+            let konfirmasi = confirm(
+                `Yakin ingin menghapus pasien ${pasien[index].namaPasien}?`
+            );
+
+            if (!konfirmasi) return;
+
+            let nama = pasien[index].namaPasien;
+
+            // Hapus dari Pendaftaran
+            pasien.splice(index, 1);
+            localStorage.setItem("pasien", JSON.stringify(pasien));
+
+            // Hapus dari Poli
+            let dataPoli = JSON.parse(localStorage.getItem("poli")) || [];
+            dataPoli = dataPoli.filter(item => item.namaPasien !== nama);
+            localStorage.setItem("poli", JSON.stringify(dataPoli));
+
+            // Hapus dari Farmasi
+            let dataFarmasi = JSON.parse(localStorage.getItem("farmasi")) || [];
+            dataFarmasi = dataFarmasi.filter(item => item.namaPasien !== nama);
+            localStorage.setItem("farmasi", JSON.stringify(dataFarmasi));
+
+            // Hapus dari Radiologi
+            let dataRadiologi = JSON.parse(localStorage.getItem("radiologi")) || [];
+            dataRadiologi = dataRadiologi.filter(item => item.namaPasien !== nama);
+            localStorage.setItem("radiologi", JSON.stringify(dataRadiologi));
+
+            // Hapus dari Laboratorium
+            let dataLaboratorium = JSON.parse(localStorage.getItem("laboratorium")) || [];
+            dataLaboratorium = dataLaboratorium.filter(item => item.namaPasien !== nama);
+            localStorage.setItem("laboratorium", JSON.stringify(dataLaboratorium));
+
+            // Hapus dari Kasir
+            let dataKasir = JSON.parse(localStorage.getItem("cashiers")) || [];
+            dataKasir = dataKasir.filter(item => item.namaPasien !== nama);
+            localStorage.setItem("cashiers", JSON.stringify(dataKasir));
+
+            indexUpdate = -1;
+
+            document.getElementById("submit").innerText = "Simpan";
+            document.getElementById("namaPasien").value = "";
+            document.getElementById("poli").selectedIndex = 0;
+
+            renderTable();
+
+            alert("Pasien berhasil dihapus dari seluruh sistem.");
+
         }
 
         function updateRegister(index) {
-            document.getElementById('submit').innerText = 'Update'
-            document.getElementById('namaPasien').value = pasien[index].namaPasien
-            document.getElementById('poli').value = pasien[index].poli
-            indexUpdate = index
+
+            document.getElementById("submit").innerText = "Update";
+
+            document.getElementById("namaPasien").value =
+                pasien[index].namaPasien;
+
+            document.getElementById("poli").value =
+                pasien[index].poli;
+
+            indexUpdate = index;
+
         }
 
-        renderTable()
+        renderTable();
+
     </script>
 
 </body>

@@ -5,10 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
-    <link rel="stylesheet" href="index.css" />
+    <link rel="stylesheet" href="index.css">
+    <script src="isLogin.js"></script>
 </head>
 
 <body>
+
     <div class="sidebar">
         <h2>SIMKES</h2>
         <a href="index.html">Dashboard</a>
@@ -18,12 +20,13 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a class="active" href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
 
         <div class="card">
+
             <h2>Laboratorium</h2>
 
             <select id="namaPasien"></select>
@@ -34,122 +37,206 @@
                 <option>Panel Metabolik</option>
             </select>
 
-            <input type="text" id="hasilLab" placeholder="Hasil Laboratorium">
+            <input type="text"
+                   id="hasilLab"
+                   placeholder="Hasil Laboratorium">
 
-            <button id="submit" onclick="submitLaboratorium()">Simpan Hasil</button>
+            <button id="submit"
+                    onclick="submitLaboratorium()">
+                Simpan Hasil
+            </button>
+
         </div>
 
         <div class="card">
-            <h2>Data Pemeriksaan Lab</h2>
+
+            <h2>Data Pemeriksaan Laboratorium</h2>
 
             <table>
+
                 <thead>
                     <tr>
+                        <th>No</th>
                         <th>Pasien</th>
                         <th>Pemeriksaan</th>
                         <th>Hasil</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody id="tableLaboratorium"></tbody>
+
             </table>
+
         </div>
 
     </div>
 
-    <script>
+<script>
 
-        let laboratorium = localStorage.getItem('laboratorium') ? JSON.parse(localStorage.getItem('laboratorium')) : []
-        let indexUpdate = -1
-        function submitLaboratorium() {
-            let namaPasien = document.getElementById('namaPasien').value.trim()
-            let jenisPemeriksaan = document.getElementById('jenisPemeriksaan').value.trim()
-            let hasilLab = document.getElementById('hasilLab').value.trim()
-            if (namaPasien && jenisPemeriksaan && hasilLab) {
-                if (indexUpdate !== -1) {
-                    laboratorium[indexUpdate] = {
-                        namaPasien,
-                        jenisPemeriksaan,
-                        hasilLab,
-                    }
-                    localStorage.setItem('laboratorium', JSON.stringify(laboratorium))
-                    document.getElementById('submit').innerText = 'Simpan Hasil'
-                    indexUpdate = -1
-                    alert('Laboratorium Berhasil diupdate')
-                } else {
-                    laboratorium.push({
-                        namaPasien,
-                        jenisPemeriksaan,
-                        hasilLab,
-                    })
-                    localStorage.setItem('laboratorium', JSON.stringify(laboratorium))
-                    alert('Laboratorium Berhasil disimpan')
-                }
-                renderTable()
-                document.getElementById('namaPasien').selectedIndex = 0
-                document.getElementById('jenisPemeriksaan').selectedIndex = 0
-                document.getElementById('hasilLab').value = ''
-            } else {
-                alert('Semua field wajib diisi')
-            }
+let laboratorium = JSON.parse(localStorage.getItem("laboratorium")) || [];
+let indexUpdate = -1;
+
+function submitLaboratorium(){
+
+    let namaPasien = document.getElementById("namaPasien").value;
+    let jenisPemeriksaan = document.getElementById("jenisPemeriksaan").value;
+    let hasilLab = document.getElementById("hasilLab").value.trim();
+
+    if(!namaPasien || !hasilLab){
+        alert("Semua field wajib diisi");
+        return;
+    }
+
+    if(indexUpdate != -1){
+
+        laboratorium[indexUpdate]={
+            namaPasien,
+            jenisPemeriksaan,
+            hasilLab
+        };
+
+        indexUpdate=-1;
+
+        document.getElementById("submit").innerText="Simpan Hasil";
+
+        alert("Data laboratorium berhasil diupdate");
+
+    }else{
+
+        const cek = laboratorium.find(item =>
+            item.namaPasien===namaPasien
+        );
+
+        if(cek){
+            alert("Pasien sudah memiliki hasil laboratorium.");
+            return;
         }
 
-        function renderTable() {
-            let html = ''
-            laboratorium.forEach((item, index) => {
-                html += `
-                <tr>
-                    <td>${item.namaPasien}</td>
-                    <td>${item.jenisPemeriksaan}</td>
-                    <td>${item.hasilLab}</td>
-                    <td>
-                        <button onclick="updateLaboratorium(${index})">Update</button>
-                        <button onclick="deleteLaboratorium(${index})">Delete</button>
-                    </td>
-                </tr>
-                `
-            })
-            document.getElementById('tableLaboratorium').innerHTML = html
+        laboratorium.push({
+            namaPasien,
+            jenisPemeriksaan,
+            hasilLab
+        });
+
+        alert("Data laboratorium berhasil disimpan");
+
+    }
+
+    localStorage.setItem("laboratorium",JSON.stringify(laboratorium));
+
+    renderTable();
+    renderDropdownPasien();
+
+    document.getElementById("namaPasien").selectedIndex=0;
+    document.getElementById("jenisPemeriksaan").selectedIndex=0;
+    document.getElementById("hasilLab").value="";
+
+}
+
+function renderTable(){
+
+    let html="";
+
+    laboratorium.forEach((item,index)=>{
+
+        html+=`
+        <tr>
+            <td>${index+1}</td>
+            <td>${item.namaPasien}</td>
+            <td>${item.jenisPemeriksaan}</td>
+            <td>${item.hasilLab}</td>
+            <td>
+                <button onclick="updateLaboratorium(${index})">
+                    Update
+                </button>
+
+                <button onclick="deleteLaboratorium(${index})">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("tableLaboratorium").innerHTML=html;
+
+}
+
+function deleteLaboratorium(index){
+
+    if(confirm(`Yakin ingin menghapus data ${laboratorium[index].namaPasien}?`)){
+
+        laboratorium.splice(index,1);
+
+        localStorage.setItem("laboratorium",JSON.stringify(laboratorium));
+
+        renderTable();
+        renderDropdownPasien();
+
+        document.getElementById("submit").innerText="Simpan Hasil";
+        document.getElementById("namaPasien").selectedIndex=0;
+        document.getElementById("jenisPemeriksaan").selectedIndex=0;
+        document.getElementById("hasilLab").value="";
+
+        indexUpdate=-1;
+
+        alert("Data laboratorium berhasil dihapus");
+
+    }
+
+}
+
+function updateLaboratorium(index){
+
+    document.getElementById("submit").innerText="Update";
+
+    document.getElementById("namaPasien").value=
+        laboratorium[index].namaPasien;
+
+    document.getElementById("jenisPemeriksaan").value=
+        laboratorium[index].jenisPemeriksaan;
+
+    document.getElementById("hasilLab").value=
+        laboratorium[index].hasilLab;
+
+    indexUpdate=index;
+
+}
+
+function renderDropdownPasien(){
+
+    let poli = JSON.parse(localStorage.getItem("poli")) || [];
+
+    let html='<option value="">-- Pilih Pasien --</option>';
+
+    poli.forEach(item=>{
+
+        const sudahAda = laboratorium.some(l =>
+            l.namaPasien===item.namaPasien
+        );
+
+        if(!sudahAda){
+
+            html+=`
+            <option value="${item.namaPasien}">
+                ${item.namaPasien}
+            </option>
+            `;
+
         }
 
-        function deleteLaboratorium(index) {
-            let konfirmasi =
-                confirm(`Yakin ingin hapus laboratorium pasien ${laboratorium[index].namaPasien}`)
+    });
 
-            if (konfirmasi) {
-                laboratorium.splice(index, 1)
-                localStorage.setItem('laboratorium', JSON.stringify(laboratorium))
-                renderTable()
-                document.getElementById('submit').innerText = 'Tambah Obat'
-                document.getElementById('namaPasien').selectedIndex = 0
-                document.getElementById('jenisPemeriksaan').selectedIndex = 0
-                document.getElementById('hasilLab').value = ''
-                alert('Laboratorium berhasil dihapus')
-            }
-        }
+    document.getElementById("namaPasien").innerHTML=html;
 
-        function updateLaboratorium(index) {
-            document.getElementById('submit').innerText = 'Update Hasil'
-            document.getElementById('namaPasien').value = laboratorium[index].namaPasien
-            document.getElementById('jenisPemeriksaan').value = laboratorium[index].jenisPemeriksaan
-            document.getElementById('hasilLab').value = laboratorium[index].hasilLab
-            indexUpdate = index
-        }
+}
 
-        function renderDropdownPasien() {
-            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
-            let html = ''
-            pasien.forEach((item) => {
-                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
-            })
-            document.getElementById('namaPasien').innerHTML = html
-        }
+renderDropdownPasien();
+renderTable();
 
-        renderDropdownPasien()
-
-        renderTable()
-    </script>
+</script>
 
 </body>
-
 </html>

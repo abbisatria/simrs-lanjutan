@@ -6,24 +6,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="isLogin.js"></script>
 </head>
 
 <body>
+
     <div class="sidebar">
         <h2>SIMKES</h2>
         <a href="index.html">Dashboard</a>
         <a href="pendaftaran.html">Pendaftaran</a>
         <a href="poli.html">Pemeriksaan Poli</a>
-        <a href="radiologi.html">radiologi</a>
+        <a href="farmasi.html">Farmasi</a>
         <a href="kasir.html">Kasir</a>
         <a class="active" href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
 
         <div class="card">
+
             <h2>Radiologi</h2>
 
             <select id="namaPasien"></select>
@@ -34,17 +37,26 @@
                 <option>MRI</option>
             </select>
 
-            <input type="text" id="hasilRadiologi" placeholder="Hasil Radiologi">
+            <input type="text"
+                   id="hasilRadiologi"
+                   placeholder="Hasil Radiologi">
 
-            <button id="submit" onclick="submitRadiologi()">Simpan Hasil</button>
+            <button id="submit"
+                    onclick="submitRadiologi()">
+                Simpan Hasil
+            </button>
+
         </div>
 
         <div class="card">
+
             <h2>Data Radiologi</h2>
 
             <table>
+
                 <thead>
                     <tr>
+                        <th>No</th>
                         <th>Pasien</th>
                         <th>Pemeriksaan</th>
                         <th>Hasil</th>
@@ -53,104 +65,178 @@
                 </thead>
 
                 <tbody id="tableRadiologi"></tbody>
+
             </table>
+
         </div>
 
     </div>
 
-    <script>
+<script>
 
-        let radiologi = localStorage.getItem('radiologi') ? JSON.parse(localStorage.getItem('radiologi')) : []
-        let indexUpdate = -1
-        function submitRadiologi() {
-            let namaPasien = document.getElementById('namaPasien').value.trim()
-            let jenisPemeriksaan = document.getElementById('jenisPemeriksaan').value.trim()
-            let hasilRadiologi = document.getElementById('hasilRadiologi').value.trim()
-            if (namaPasien && jenisPemeriksaan && hasilRadiologi) {
-                if (indexUpdate !== -1) {
-                    radiologi[indexUpdate] = {
-                        namaPasien,
-                        jenisPemeriksaan,
-                        hasilRadiologi,
-                    }
-                    localStorage.setItem('radiologi', JSON.stringify(radiologi))
-                    document.getElementById('submit').innerText = 'Simpan Hasil'
-                    indexUpdate = -1
-                    alert('Radiologi Berhasil diupdate')
-                } else {
-                    radiologi.push({
-                        namaPasien,
-                        jenisPemeriksaan,
-                        hasilRadiologi,
-                    })
-                    localStorage.setItem('radiologi', JSON.stringify(radiologi))
-                    alert('Radiologi Berhasil disimpan')
-                }
-                renderTable()
-                document.getElementById('namaPasien').selectedIndex = 0
-                document.getElementById('jenisPemeriksaan').selectedIndex = 0
-                document.getElementById('hasilRadiologi').value = ''
-            } else {
-                alert('Semua field wajib diisi')
-            }
+let radiologi = JSON.parse(localStorage.getItem("radiologi")) || [];
+let indexUpdate = -1;
+
+function submitRadiologi(){
+
+    let namaPasien = document.getElementById("namaPasien").value;
+    let jenisPemeriksaan = document.getElementById("jenisPemeriksaan").value;
+    let hasilRadiologi = document.getElementById("hasilRadiologi").value.trim();
+
+    if(!namaPasien || !hasilRadiologi){
+        alert("Semua field wajib diisi");
+        return;
+    }
+
+    if(indexUpdate != -1){
+
+        radiologi[indexUpdate]={
+            namaPasien,
+            jenisPemeriksaan,
+            hasilRadiologi
+        };
+
+        indexUpdate=-1;
+
+        document.getElementById("submit").innerText="Simpan Hasil";
+
+        alert("Data radiologi berhasil diupdate");
+
+    }else{
+
+        const cek = radiologi.find(item =>
+            item.namaPasien===namaPasien
+        );
+
+        if(cek){
+            alert("Pasien sudah memiliki hasil radiologi.");
+            return;
         }
 
-        function renderTable() {
-            let html = ''
-            radiologi.forEach((item, index) => {
-                html += `
-                <tr>
-                    <td>${item.namaPasien}</td>
-                    <td>${item.jenisPemeriksaan}</td>
-                    <td>${item.hasilRadiologi}</td>
-                    <td>
-                        <button onclick="updateRadiologi(${index})">Update</button>
-                        <button onclick="deleteRadiologi(${index})">Delete</button>
-                    </td>
-                </tr>
-                `
-            })
-            document.getElementById('tableRadiologi').innerHTML = html
+        radiologi.push({
+            namaPasien,
+            jenisPemeriksaan,
+            hasilRadiologi
+        });
+
+        alert("Data radiologi berhasil disimpan");
+
+    }
+
+    localStorage.setItem("radiologi",JSON.stringify(radiologi));
+
+    renderTable();
+    renderDropdownPasien();
+
+    document.getElementById("namaPasien").selectedIndex=0;
+    document.getElementById("jenisPemeriksaan").selectedIndex=0;
+    document.getElementById("hasilRadiologi").value="";
+
+}
+
+function renderTable(){
+
+    let html="";
+
+    radiologi.forEach((item,index)=>{
+
+        html+=`
+        <tr>
+            <td>${index+1}</td>
+            <td>${item.namaPasien}</td>
+            <td>${item.jenisPemeriksaan}</td>
+            <td>${item.hasilRadiologi}</td>
+            <td>
+                <button onclick="updateRadiologi(${index})">
+                    Update
+                </button>
+
+                <button onclick="deleteRadiologi(${index})">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("tableRadiologi").innerHTML=html;
+
+}
+
+function deleteRadiologi(index){
+
+    if(confirm(`Yakin ingin menghapus data ${radiologi[index].namaPasien}?`)){
+
+        radiologi.splice(index,1);
+
+        localStorage.setItem("radiologi",JSON.stringify(radiologi));
+
+        renderTable();
+        renderDropdownPasien();
+
+        document.getElementById("submit").innerText="Simpan Hasil";
+        document.getElementById("namaPasien").selectedIndex=0;
+        document.getElementById("jenisPemeriksaan").selectedIndex=0;
+        document.getElementById("hasilRadiologi").value="";
+
+        indexUpdate=-1;
+
+        alert("Data radiologi berhasil dihapus");
+
+    }
+
+}
+
+function updateRadiologi(index){
+
+    document.getElementById("submit").innerText="Update";
+
+    document.getElementById("namaPasien").value=
+        radiologi[index].namaPasien;
+
+    document.getElementById("jenisPemeriksaan").value=
+        radiologi[index].jenisPemeriksaan;
+
+    document.getElementById("hasilRadiologi").value=
+        radiologi[index].hasilRadiologi;
+
+    indexUpdate=index;
+
+}
+
+function renderDropdownPasien(){
+
+    let poli = JSON.parse(localStorage.getItem("poli")) || [];
+
+    let html = '<option value="">-- Pilih Pasien --</option>';
+
+    poli.forEach(item=>{
+
+        const sudahAda = radiologi.some(r =>
+            r.namaPasien===item.namaPasien
+        );
+
+        if(!sudahAda){
+
+            html += `
+            <option value="${item.namaPasien}">
+                ${item.namaPasien}
+            </option>
+            `;
+
         }
 
-        function deleteRadiologi(index) {
-            let konfirmasi =
-                confirm(`Yakin ingin hapus radiologi pasien ${radiologi[index].namaPasien}`)
+    });
 
-            if (konfirmasi) {
-                radiologi.splice(index, 1)
-                localStorage.setItem('radiologi', JSON.stringify(radiologi))
-                renderTable()
-                document.getElementById('submit').innerText = 'Tambah Obat'
-                document.getElementById('namaPasien').selectedIndex = 0
-                document.getElementById('jenisPemeriksaan').selectedIndex = 0
-                document.getElementById('hasilRadiologi').value = ''
-                alert('Radiologi berhasil dihapus')
-            }
-        }
+    document.getElementById("namaPasien").innerHTML=html;
 
-        function updateRadiologi(index) {
-            document.getElementById('submit').innerText = 'Update'
-            document.getElementById('namaPasien').value = radiologi[index].namaPasien
-            document.getElementById('jenisPemeriksaan').value = radiologi[index].jenisPemeriksaan
-            document.getElementById('hasilRadiologi').value = radiologi[index].hasilRadiologi
-            indexUpdate = index
-        }
+}
 
-        function renderDropdownPasien() {
-            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
-            let html = ''
-            pasien.forEach((item) => {
-                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
-            })
-            document.getElementById('namaPasien').innerHTML = html
-        }
+renderDropdownPasien();
+renderTable();
 
-        renderDropdownPasien()
-
-        renderTable()
-    </script>
+</script>
 
 </body>
-
 </html>
