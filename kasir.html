@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="isiLogin.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a class="active" href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -57,6 +58,14 @@
         let cashiers = localStorage.getItem('cashiers') ? JSON.parse(localStorage.getItem('cashiers')) : []
         let indexUpdate = -1
         function submitPayment() {
+            let pasien = JSON.parse(localStorage.getItem("pasien")) || [];
+            let dataPasien = pasien.find(
+                p => p.namaPasien === namaPasien
+            );
+            if (!dataPasien || dataPasien.status !== "Selesai") {
+                alert("Pasien belum selesai diperiksa di Poli.");
+                return;
+            }
             let namaPasien = document.getElementById('namaPasien').value.trim()
             let totalPayment = document.getElementById('totalPayment').value.trim()
             if (namaPasien && totalPayment) {
@@ -86,6 +95,7 @@
         }
 
         function renderTable() {
+            sinkronDataPendaftaran();
             let html = ''
             cashiers.forEach((item, index) => {
                 html += `
@@ -125,17 +135,30 @@
             indexUpdate = index
         }
 
-        function renderDropdownPasien() {
-            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
-            let html = ''
-            pasien.forEach((item) => {
-                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
-            })
-            document.getElementById('namaPasien').innerHTML = html
+        function sinkronDataPendaftaran() {
+            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : [];
+            cashiers = localStorage.getItem('cashiers') ? JSON.parse(localStorage.getItem('cashiers')) : [];
+            cashiers = cashiers.filter(item => pasien.some(p => p.namaPasien === item.namaPasien));
+            localStorage.setItem('cashiers', JSON.stringify(cashiers));
         }
 
-        renderDropdownPasien()
+        function renderDropdownPasien() {
+            let pasien = JSON.parse(localStorage.getItem("pasien")) || [];
+            let html = '<option value="">-- Pilih Pasien --</option>';
+            pasien.forEach((item) => {
+                if (item.status === "Selesai") {
+                    html += `
+                <option value="${item.namaPasien}">
+                    ${item.namaPasien}
+                </option>
+            `;
+                }
 
+            });
+            document.getElementById("namaPasien").innerHTML = html;
+        }
+        sinkronDataPendaftaran();
+        renderDropdownPasien()
         renderTable()
     </script>
 

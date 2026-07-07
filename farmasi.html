@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="isiLogin.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,8 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
+
     </div>
 
     <div class="main">
@@ -58,6 +60,14 @@
         let farmasi = localStorage.getItem('farmasi') ? JSON.parse(localStorage.getItem('farmasi')) : []
         let indexUpdate = -1
         function submitObat() {
+            let pasien = JSON.parse(localStorage.getItem("pasien")) || [];
+            let dataPasien = pasien.find(
+                p => p.namaPasien === namaPasien
+            );
+            if (!dataPasien || dataPasien.status !== "Selesai") {
+                alert("Pasien belum selesai diperiksa di Poli.");
+                return;
+            }
             let namaPasien = document.getElementById('namaPasien').value.trim()
             let namaObat = document.getElementById('namaObat').value.trim()
             let jumlahObat = document.getElementById('jumlahObat').value.trim()
@@ -91,21 +101,23 @@
         }
 
         function renderTable() {
-            let html = ''
+            sinkronDataPendaftaran();
+            let html = '';
             farmasi.forEach((item, index) => {
                 html += `
-                <tr>
-                    <td>${item.namaPasien}</td>
-                    <td>${item.namaObat}</td>
-                    <td>${item.jumlahObat}</td>
-                    <td>
-                        <button onclick="updateObat(${index})">Update</button>
-                        <button onclick="deleteObat(${index})">Delete</button>
-                    </td>
-                </tr>
-                `
-            })
-            document.getElementById('tabelResep').innerHTML = html
+            <tr>
+                <td>${item.namaPasien}</td>
+                <td>${item.namaObat}</td>
+                <td>${item.jumlahObat}</td>
+                <td>
+                    <button onclick="updateObat(${index})">Update</button>
+                    <button onclick="deleteObat(${index})">Delete</button>
+                </td>
+            </tr>
+            `;
+
+            });
+            document.getElementById('tabelResep').innerHTML = html;
         }
 
         function deleteObat(index) {
@@ -132,6 +144,13 @@
             indexUpdate = index
         }
 
+        function sinkronDataPendaftaran() {
+            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : [];
+            farmasi = localStorage.getItem('farmasi') ? JSON.parse(localStorage.getItem('farmasi')) : [];
+            farmasi = farmasi.filter(item => pasien.some(p => p.namaPasien === item.namaPasien));
+            localStorage.setItem('farmasi', JSON.stringify(farmasi));
+        }
+
         function renderDropdownPasien() {
             let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
             let html = ''
@@ -141,9 +160,24 @@
             document.getElementById('namaPasien').innerHTML = html
         }
 
-        renderDropdownPasien()
+        function renderDropdownPasien() {
+            let pasien = JSON.parse(localStorage.getItem("pasien")) || [];
+            let html = '<option value="">-- Pilih Pasien --</option>';
+            pasien.forEach((item) => {
+                if (item.status === "Selesai") {
+                    html += `
+                <option value="${item.namaPasien}">
+                    ${item.namaPasien}
+                </option>
+            `;
+                }
 
-        renderTable()
+            });
+            document.getElementById("namaPasien").innerHTML = html;
+        }
+        sinkronDataPendaftaran();
+        renderDropdownPasien();
+        renderTable();
     </script>
 
 </body>
