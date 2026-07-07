@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SIMKES</title>
     <link rel="stylesheet" href="index.css" />
+    <script src="islogin.js"></script>
 </head>
 
 <body>
@@ -18,7 +19,7 @@
         <a href="kasir.html">Kasir</a>
         <a href="radiologi.html">Radiologi</a>
         <a href="laboratorium.html">Laboratorium</a>
-        <a href="login.html">Logout</a>
+        <a onclick="logout()">Logout</a>
     </div>
 
     <div class="main">
@@ -62,6 +63,7 @@
 
         let poli = localStorage.getItem('poli') ? JSON.parse(localStorage.getItem('poli')) : []
         let indexUpdate = -1
+
         function submitPemeriksaan() {
             let namaPasien = document.getElementById('namaPasien').value.trim()
             let diagnosa = document.getElementById('diagnosa').value.trim()
@@ -69,8 +71,8 @@
             let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
             const pasienIndex = pasien.findIndex(p => p.namaPasien === namaPasien);
             if (pasienIndex !== -1) {
-                pasien[pasienIndex].status = 'Selesai';
-                localStorage.setItem('pasien', JSON.stringify(pasien));
+                pasien[pasienIndex].status = "Selesai Pemeriksaan";
+                localStorage.setItem("pasien", JSON.stringify(pasien));
             }
             if (namaPasien && diagnosa && tindakan) {
                 if (indexUpdate !== -1) {
@@ -102,23 +104,34 @@
         }
 
         function renderTable() {
-            let html = ''
+            let html = '';
+
+            let pasien = localStorage.getItem('pasien')
+                ? JSON.parse(localStorage.getItem('pasien'))
+                : [];
+
             poli.forEach((item, index) => {
+
+                let dataPasien = pasien.find(p => p.namaPasien === item.namaPasien);
+
+                let status = dataPasien ? dataPasien.status : "-";
+
                 html += `
                 <tr>
                     <td>${index + 1}</td>
                     <td>${item.namaPasien}</td>
                     <td>${item.diagnosa}</td>
                     <td>${item.tindakan}</td>
-                    <td>Dipanggil</td>
+                    <td>${status}</td>
                     <td>
                         <button onclick="updatePemeriksaan(${index})">Update</button>
                         <button onclick="deletePemeriksaan(${index})">Delete</button>
                     </td>
                 </tr>
-                `
-            })
-            document.getElementById('tablePemeriksaan').innerHTML = html
+                `;
+            });
+
+            document.getElementById('tablePemeriksaan').innerHTML = html;
         }
 
         function deletePemeriksaan(index) {
@@ -152,14 +165,20 @@
         }
 
         function renderDropdownPasien() {
-            let pasien = localStorage.getItem('pasien') ? JSON.parse(localStorage.getItem('pasien')) : []
-            let html = ''
-            pasien.forEach((item) => {
-                html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`
-            })
-            document.getElementById('namaPasien').innerHTML = html
-        }
+    let pasien = localStorage.getItem('pasien')
+        ? JSON.parse(localStorage.getItem('pasien'))
+        : [];
 
+    let html = '';
+
+    pasien.forEach((item) => {
+        if (item.status === 'Menunggu') {
+            html += `<option value="${item.namaPasien}">${item.namaPasien}</option>`;
+        }
+    });
+
+    document.getElementById('namaPasien').innerHTML = html;
+}
         renderDropdownPasien()
 
         renderTable()
